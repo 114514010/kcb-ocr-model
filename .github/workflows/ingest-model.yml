@@ -1,0 +1,49 @@
+name: ingest-model
+
+# 一次性把 model.tflite 拉进仓库，之后仓库自带二进制，不再依赖任何外链。
+# 入口：Actions 页 → ingest-model → Run workflow。可重跑，sha 不对直接失败。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉包并校验
+        shell: bash
+        run: |
+          set -euo pipefail
+          WANT_SHA=0a2987d54454a50126157ff1a2737936d8650c1567059d62dcbb27ce97a7bac4
+          WANT_SIZE=299056
+          URL="https://aka.doubaocdn.com/s/WHOoikRMaY"
+          echo "下载 $URL"
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/pkg.zip "$URL"
+          unzip -j -o /tmp/pkg.zip 'pkg_cr31/assets/model.tflite' -d ctc-crease-31
+          SIZE=$(wc -c < ctc-crease-31/model.tflite | tr -d ' ')
+          GOT=$(sha256sum ctc-crease-31/model.tflite | cut -d' ' -f1)
+          echo "size=$SIZE sha256=$GOT"
+          if [ "$SIZE" != "$WANT_SIZE" ] || [ "$GOT" != "$WANT_SHA" ]; then
+            echo "::error::校验失败，期望 ${WANT_SIZE} B / ${WANT_SHA}"
+            exit 1
+          fi
+          echo "校验通过"
+
+      - name: 提交到仓库
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ctc-crease-31/model.tflite
+          if git diff --cached --quiet; then
+            echo "内容未变，无需提交"
+            exit 0
+          fi
+          git commit -m "chore: 入库 ctc-crease-31/model.tflite (299056 B, sha 0a2987d5)"
+          git push
