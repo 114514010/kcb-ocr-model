@@ -12,16 +12,17 @@
 | **ctc-crease-31** | **31/35** | **0.037** |
 | ctc-crease-31 + 裁首尾非汉字 | **32/35** | — |
 
-## 一分钟取用
+## 取用（三件套全在仓库里，无需任何外链）
 
 ```sh
 git clone https://github.com/114514010/kcb-ocr-model.git
-cd kcb-ocr-model/ctc-crease-31
-sh fetch.sh .          # 下载并校验 model.tflite
-ls                     # model.tflite / charset.txt / model_meta.json / SHA256SUMS
+ls kcb-ocr-model/ctc-crease-31/
+# model.tflite  charset.txt  model_meta.json  fetch.sh  SHA256SUMS
 ```
 
-把三个文件（`model.tflite`、`charset.txt`、`model_meta.json`）放进 App 的 `app/src/main/assets/` 即可。
+三件套直接放进 App 的 `app/src/main/assets/` 即可。
+
+`ctc-crease-31/fetch.sh` 保留为校验/补拉工具：文件就算被误删也能从仓库 raw 重新拉回并强制校 sha。
 
 ## 文件
 
@@ -30,8 +31,6 @@ ls                     # model.tflite / charset.txt / model_meta.json / SHA256SU
 | `model.tflite` | 299,056 B | `0a2987d54454a50126157ff1a2737936d8650c1567059d62dcbb27ce97a7bac4` |
 | `charset.txt` | 1,251 B | `82ea49ef88847e78a13a170f0ec83f6d3ee2fe4baa1d769b123ce85afa3da0bb` |
 | `model_meta.json` | 183 B | `8b4fe9c8d6f98e87d8f39d39834aae07b716dc64f92134790c96000bdc58fd4c` |
-
-> `model.tflite` 是二进制，不进 git（避免历史不可删与 clone 臃肿），由 `fetch.sh` 拉取并**强制校验 sha256**，校验不过直接报错退出。
 
 ## 接口（与旧版一致，App 侧零改动）
 
